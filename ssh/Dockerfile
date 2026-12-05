@@ -16,6 +16,6 @@ RUN apt-get update \
  && mkdir /data && chown kssh /data
 COPY --from=build /out/kadeangell-ssh /usr/local/bin/kadeangell-ssh
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-EXPOSE 2222 8080
+EXPOSE 2222 8080 8443
 # Starts as root only to fix ownership of the mounted volume, then drops to kssh.
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

@@ -57,6 +57,9 @@ func main() {
 	api := flag.String("api", "https://www.kadeangell.com", "site origin whose /api/fs stores files ('' = in-memory only)")
 	maxSessions := flag.Int("max-sessions", 20, "maximum concurrent sessions")
 	httpAddr := flag.String("http-addr", "", "if set, serve a 301 redirect to www.kadeangell.com on this address")
+	tlsAddr := flag.String("tls-addr", "", "if set, serve the web handler over HTTPS on this address with an automatic Let's Encrypt certificate")
+	tlsHost := flag.String("tls-host", "kadeangell.com", "hostname to obtain the certificate for")
+	tlsDir := flag.String("tls-dir", "certs", "directory where certificates are stored")
 	vimFlag := flag.String("vim", "", "path to the vim binary (default: first vim on PATH)")
 	flag.Parse()
 	findTools(*vimFlag)
@@ -64,6 +67,9 @@ func main() {
 	sem := make(chan struct{}, *maxSessions)
 	if *httpAddr != "" {
 		go serveRedirect(*httpAddr)
+	}
+	if *tlsAddr != "" {
+		go serveTLS(*tlsAddr, *tlsHost, *tlsDir)
 	}
 
 	srv, err := wish.NewServer(

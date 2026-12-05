@@ -42,6 +42,10 @@ func serveTLS(addr, host, dir string) {
 		Agreed:                  true,
 		DisableHTTPChallenge:    true,
 		DisableTLSALPNChallenge: false,
+		// The solver's own listener can't bind 443 as a non-root user. The
+		// challenge itself arrives on 443 -> 8443 and is answered by the TLS
+		// server below (cfg.TLSConfig), so this port is only a placeholder.
+		AltTLSALPNPort: 8444,
 	})}
 	// Only ever answer for the one hostname; unknown SNI never triggers issuance.
 	cfg.OnDemand = nil
